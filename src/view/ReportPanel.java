@@ -291,7 +291,7 @@ public class ReportPanel extends JPanel {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
 
-        int[] widths = {85, 80, 175, 110, 100, 105, 85, 170};
+        int[] widths = {75, 70, 150, 105, 85, 100, 75, 250};
         for (int i = 0; i < widths.length; i++) {
             tblWarning.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
