@@ -1,5 +1,7 @@
 package view;
 
+import util.SessionContext;
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -227,6 +229,12 @@ public class MainFrame extends JFrame {
         } else {
             currentRole = "MANAGER";
         }
+
+        // Báo vai trò mới cho SessionContext. BẮT BUỘC phải có dòng này: mọi Controller
+        // đều hỏi SessionContext chứ không hỏi MainFrame, mà SessionContext mặc định là
+        // "MEMBER". Thiếu nó thì dù hộp chọn đang là Quản lý, các màn hình vẫn tưởng
+        // người dùng là Hội viên nên khóa sạch nút (mục 1.4.9 của Chương 1).
+        SessionContext.setCurrentRole(currentRole);
 
         boolean isMember = "MEMBER".equals(currentRole);
         boolean isManager = "MANAGER".equals(currentRole);
