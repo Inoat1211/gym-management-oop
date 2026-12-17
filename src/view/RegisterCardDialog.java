@@ -153,24 +153,32 @@ public class RegisterCardDialog extends JDialog {
         JPanel bottom = new JPanel(new BorderLayout(0, 8));
         bottom.setOpaque(false);
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        // Hai hàng riêng biệt thay vì một hàng FlowLayout duy nhất. Lý do: FlowLayout tự
+        // xuống dòng khi thiếu bề ngang, mà chiều cao vùng NORTH đã chốt lúc pack() nên
+        // phần xuống dòng bị cắt mất. Nhãn "Ngày hết hạn" dài ra khi chọn gói là vỡ ngay.
+        JPanel form = new JPanel(new GridLayout(2, 1, 0, 4));
         form.setOpaque(false);
+
+        JPanel rowDate = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        rowDate.setOpaque(false);
+        JPanel rowMethod = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        rowMethod.setOpaque(false);
 
         JLabel lblStart = new JLabel("Ngày bắt đầu (dd/MM/yyyy):");
         lblStart.setFont(UIConstants.FONT_NORMAL);
         txtStartDate = new JTextField(10);
         txtStartDate.setFont(UIConstants.FONT_NORMAL);
-        form.add(lblStart);
-        form.add(txtStartDate);
+        rowDate.add(lblStart);
+        rowDate.add(txtStartDate);
 
-        JLabel lblEndTitle = new JLabel("    Ngày hết hạn:");
+        JLabel lblEndTitle = new JLabel("     Ngày hết hạn:");
         lblEndTitle.setFont(UIConstants.FONT_NORMAL);
         lblEndDate = new JLabel("—");
         lblEndDate.setFont(UIConstants.FONT_NORMAL);
-        form.add(lblEndTitle);
-        form.add(lblEndDate);
+        rowDate.add(lblEndTitle);
+        rowDate.add(lblEndDate);
 
-        JLabel lblMethodTitle = new JLabel("    Hình thức thanh toán:");
+        JLabel lblMethodTitle = new JLabel("Hình thức thanh toán:");
         lblMethodTitle.setFont(UIConstants.FONT_NORMAL);
         cbMethod = new JComboBox<>();
         cbMethod.setFont(UIConstants.FONT_NORMAL);
@@ -179,9 +187,11 @@ public class RegisterCardDialog extends JDialog {
             cbMethod.addItem(label);
         }
         cbMethod.addActionListener(e -> updatePayButton());
-        form.add(lblMethodTitle);
-        form.add(cbMethod);
+        rowMethod.add(lblMethodTitle);
+        rowMethod.add(cbMethod);
 
+        form.add(rowDate);
+        form.add(rowMethod);
         bottom.add(form, BorderLayout.NORTH);
 
         // Số tiền phải trả in chữ lớn, theo Hình 3.4.
@@ -296,7 +306,7 @@ public class RegisterCardDialog extends JDialog {
             return;
         }
 
-        lblAmount.setText("Số tiền phải trả: " + MoneyUtil.format(plan.getSellingPrice()) + " đồng");
+        lblAmount.setText("Số tiền phải trả: " + MoneyUtil.format(plan.getSellingPrice()));
 
         LocalDate start = readStartDateQuietly();
         if (start == null) {

@@ -85,7 +85,7 @@ public class CancelCardDialog extends JDialog {
         info.add(line("Hiệu lực: " + card.getStartDate().format(UIConstants.DATE_FORMAT)
                 + " đến " + card.getEndDate().format(UIConstants.DATE_FORMAT)
                 + "    Trạng thái: " + card.getStatus(LocalDate.now())));
-        info.add(line("Giá bán: " + MoneyUtil.format(card.getPrice()) + " đồng"));
+        info.add(line("Giá bán: " + MoneyUtil.format(card.getPrice())));
         return info;
     }
 
@@ -99,7 +99,7 @@ public class CancelCardDialog extends JDialog {
         form.add(lblCase);
 
         JLabel lblAmount = new JLabel("Số tiền hoàn: "
-                + MoneyUtil.format(preview.getRefundAmount()) + " đồng");
+                + MoneyUtil.format(preview.getRefundAmount()));
         lblAmount.setFont(UIConstants.FONT_TITLE);
         lblAmount.setForeground(preview.hasRefund()
                 ? UIConstants.COLOR_STATUS_OK : UIConstants.COLOR_STATUS_ERROR);
@@ -185,7 +185,7 @@ public class CancelCardDialog extends JDialog {
         // thì câu hỏi nhắc lại chuyện không có tiền hoàn, theo luồng A8.1.
         String question = preview.hasRefund()
                 ? "Xác nhận hủy thẻ " + card.getCardId() + " và hoàn "
-                        + MoneyUtil.format(preview.getRefundAmount()) + " đồng? "
+                        + MoneyUtil.format(preview.getRefundAmount()) + "? "
                         + "Thẻ đã hủy không khôi phục lại được."
                 : "Thẻ " + card.getCardId() + " sẽ bị hủy và KHÔNG được hoàn đồng nào. "
                         + "Thẻ đã hủy không khôi phục lại được. Bạn vẫn muốn hủy?";
