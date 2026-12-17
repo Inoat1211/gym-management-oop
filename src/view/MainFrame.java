@@ -240,7 +240,10 @@ public class MainFrame extends JFrame {
         boolean isManager = "MANAGER".equals(currentRole);
 
         btnMember.setEnabled(!isMember);
-        btnPlan.setEnabled(!isMember);
+        // Hội viên VẪN xem được bảng giá gói tập: Bảng 1.5 ghi "Xem bảng giá gói tập |
+        // Hội viên: Có", và Bảng 3.12 ghi PlanPanel với vai trò Hội viên là "Chỉ xem bảng
+        // giá" chứ không phải Ẩn. Việc khóa ba nút Thêm, Sửa, Ngừng bán là của PlanPanel.
+        btnPlan.setEnabled(true);
         btnCard.setEnabled(!isMember);
         btnCheckIn.setEnabled(!isMember);
         btnPayment.setEnabled(!isMember);
