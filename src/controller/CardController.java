@@ -186,7 +186,7 @@ public class CardController {
             cardDAO.registerCardWithPayment(card, payment);
 
             DialogUtil.showInfo(parent, "Đã bán thẻ " + cardId + " cho hội viên " + memberId
-                    + ". Số tiền: " + MoneyUtil.format(card.getPrice()) + " đồng."
+                    + ". Số tiền: " + MoneyUtil.format(card.getPrice()) + "."
                     + " Số hóa đơn: " + receiptCode + ".");
             return card;
 
@@ -352,8 +352,8 @@ public class CardController {
             return "Hội viên đã tập " + visits + " lượt trong " + SUGGEST_WINDOW_DAYS + " ngày qua."
                     + " Mua lẻ từng buổi hết khoảng " + MoneyUtil.format(spendIfDaily)
                     + " đồng, trong khi gói \"" + oneMonth.getPlanName() + "\" chỉ "
-                    + MoneyUtil.format(oneMonth.getSellingPrice()) + " đồng,"
-                    + " tiết kiệm khoảng " + MoneyUtil.format(difference) + " đồng.";
+                    + MoneyUtil.format(oneMonth.getSellingPrice()) + ","
+                    + " tiết kiệm khoảng " + MoneyUtil.format(difference) + ".";
 
         } catch (RuntimeException e) {
             // Gợi ý chỉ là thông tin thêm; lỗi ở đây không được chặn việc gia hạn.
@@ -462,7 +462,7 @@ public class CardController {
             String msg = "Đã hủy thẻ " + card.getCardId() + " (trường hợp "
                     + refund.getAppliedCase() + ").";
             if (refund.hasRefund()) {
-                msg += " Hoàn " + MoneyUtil.format(refund.getRefundAmount()) + " đồng,"
+                msg += " Hoàn " + MoneyUtil.format(refund.getRefundAmount()) + ","
                         + " số phiếu " + refund.getRefundReceiptCode() + ".";
             } else {
                 msg += " Không hoàn tiền.";
