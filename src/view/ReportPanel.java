@@ -1,5 +1,7 @@
 package view;
 
+import controller.ReportController;
+import exception.InvalidDataException;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -13,6 +15,7 @@ import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -21,7 +24,6 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -29,17 +31,30 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+import model.MembershipCard;
+import util.DialogUtil;
+import util.SessionContext;
+import util.UIConstants;
 
 public class ReportPanel extends JPanel {
-    private static final Color BG_MAIN = new Color(245, 247, 250);
+
+    // Mọi cỡ chữ đều dẫn xuất từ UIConstants.FONT_NORMAL bằng deriveFont, KHÔNG viết
+    // new Font("Segoe UI", ...). Quy ước mục 5 bắt font phải tự lùi về SansSerif khi máy
+    // không có Segoe UI; gõ thẳng tên font là bỏ qua cơ chế đó, chạy trên macOS hay Linux
+    // sẽ ra một font khác hẳn các màn hình còn lại.
+    private static final Color BG_MAIN = UIConstants.COLOR_BG;
     private static final Color CARD_BG = Color.WHITE;
     private static final Color BORDER_COLOR = new Color(0xE2E8F0);
     private static final Color TEXT_PRIMARY = new Color(0x0F172A);
-    private static final Color TEXT_SECONDARY = new Color(0x64748B);
+    private static final Color TEXT_SECONDARY = UIConstants.COLOR_STATUS_NONE;
     private static final Color PRIMARY_BLUE = new Color(0x2563EB);
     private static final Color EMERALD_GREEN = new Color(0x059669);
     private static final Color AMBER_ORANGE = new Color(0xD97706);
-    private static final Color DANGER_RED = new Color(0xDC2626);
+    private static final Color DANGER_RED = UIConstants.COLOR_STATUS_ERROR;
+
+    private final ReportController reportController;
+    private final NumberFormat currencyFormat = NumberFormat.getInstance(Locale.forLanguageTag("vi-VN"));
+
     private JComboBox<String> cbMonth;
     private JComboBox<Integer> cbYear;
     private JButton btnViewReport;
@@ -52,44 +67,51 @@ public class ReportPanel extends JPanel {
     private DefaultTableModel warningModel;
     private JTable tblTopMembers;
     private DefaultTableModel topMembersModel;
-    private final NumberFormat currencyFormat = NumberFormat.getInstance(Locale.forLanguageTag("vi-VN"));
+
     public ReportPanel() {
+        this.reportController = new ReportController();
+
         setLayout(new BorderLayout(0, 14));
         setPreferredSize(new Dimension(980, 670));
         setBackground(BG_MAIN);
         setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+
+        // Thanh lọc tháng / năm và các nút thao tác
         JPanel pnlFilterBar = new JPanel(new BorderLayout());
         pnlFilterBar.setBackground(CARD_BG);
         pnlFilterBar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR, 1),
                 BorderFactory.createEmptyBorder(10, 16, 10, 16)
         ));
+
         JPanel pnlFilterLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         pnlFilterLeft.setOpaque(false);
+
         JLabel lblMonth = new JLabel("Tháng:");
-        lblMonth.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblMonth.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 13f));
         lblMonth.setForeground(TEXT_PRIMARY);
+
         String[] months = {
             "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
             "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
         };
         cbMonth = new JComboBox<>(months);
-        cbMonth.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cbMonth.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.PLAIN, 13f));
         cbMonth.setPreferredSize(new Dimension(110, 32));
         cbMonth.setSelectedIndex(LocalDate.now().getMonthValue() - 1);
 
         JLabel lblYear = new JLabel("Năm:");
-        lblYear.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblYear.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 13f));
         lblYear.setForeground(TEXT_PRIMARY);
 
         int currentYear = LocalDate.now().getYear();
         cbYear = new JComboBox<>(new Integer[]{currentYear - 1, currentYear, currentYear + 1});
-        cbYear.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cbYear.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.PLAIN, 13f));
         cbYear.setPreferredSize(new Dimension(90, 32));
         cbYear.setSelectedItem(currentYear);
 
         btnViewReport = new JButton("Xem thống kê");
-        btnViewReport.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnViewReport.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 13f));
         btnViewReport.setForeground(Color.WHITE);
         btnViewReport.setBackground(PRIMARY_BLUE);
         btnViewReport.setPreferredSize(new Dimension(130, 32));
@@ -105,8 +127,9 @@ public class ReportPanel extends JPanel {
         pnlFilterLeft.add(cbYear);
         pnlFilterLeft.add(Box.createHorizontalStrut(6));
         pnlFilterLeft.add(btnViewReport);
+
         btnExportCsv = new JButton("Xuất báo cáo CSV", new CsvExportIcon());
-        btnExportCsv.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnExportCsv.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 13f));
         btnExportCsv.setForeground(Color.WHITE);
         btnExportCsv.setBackground(EMERALD_GREEN);
         btnExportCsv.setPreferredSize(new Dimension(170, 32));
@@ -120,6 +143,7 @@ public class ReportPanel extends JPanel {
         pnlFilterBar.add(btnExportCsv, BorderLayout.EAST);
         add(pnlFilterBar, BorderLayout.NORTH);
 
+        // Phần nội dung chính gồm 4 ô chỉ số và 2 bảng
         JPanel pnlBody = new JPanel(new BorderLayout(0, 14));
         pnlBody.setOpaque(false);
 
@@ -132,10 +156,13 @@ public class ReportPanel extends JPanel {
         lblCheckInValue = new JLabel("0 lượt");
         lblExpiringValue = new JLabel("0 thẻ");
 
-        pnlCards.add(createStatCard("DOANH THU THÁNG", lblRevenueValue, "Tổng thu đăng ký & gia hạn", PRIMARY_BLUE));
-        pnlCards.add(createStatCard("SỐ THẺ MỚI", lblNewCardsValue, "Thẻ kích hoạt trong tháng", EMERALD_GREEN));
-        pnlCards.add(createStatCard("LƯỢT TẬP & CAO ĐIỂM", lblCheckInValue, "Khung giờ đông: 17h00 - 19h00", AMBER_ORANGE));
-        pnlCards.add(createStatCard("SỐ THẺ SẮP HẾT HẠN", lblExpiringValue, "Còn < 7 ngày hoặc <= 2 buổi", DANGER_RED));
+        pnlCards.add(createStatCard("DOANH THU THÁNG", lblRevenueValue, "Doanh thu thuần (thu - hoàn)", PRIMARY_BLUE));
+        pnlCards.add(createStatCard("SỐ THẺ MỚI", lblNewCardsValue, "Thẻ bán mới (bỏ thẻ đã hủy)", EMERALD_GREEN));
+        pnlCards.add(createStatCard("LƯỢT TẬP & CAO ĐIỂM", lblCheckInValue, "Tổng lượt check-in & giờ đông", AMBER_ORANGE));
+        pnlCards.add(createStatCard("SỐ THẺ SẮP HẾT HẠN", lblExpiringValue, "Còn <= 7 ngày hoặc <= 2 buổi", DANGER_RED));
+
+        // Giảm nhẹ cỡ chữ ô thứ 3 để chuỗi "74 lượt, 17:00-19:00" không bị cắt dấu ...
+        lblCheckInValue.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 16f));
 
         pnlBody.add(pnlCards, BorderLayout.NORTH);
 
@@ -157,7 +184,7 @@ public class ReportPanel extends JPanel {
 
         JPanel pnlWarningSection = createTableCard(
                 "Cảnh báo thẻ sắp hết hạn / sắp hết buổi",
-                "Danh sách hội viên cần nhắc gia hạn thẻ tháng (< 7 ngày) hoặc thẻ buổi (<= 2 buổi)",
+                "Danh sách hội viên cần nhắc gia hạn thẻ còn <= 7 ngày hoặc thẻ buổi còn <= 2 buổi",
                 tblWarning
         );
 
@@ -186,19 +213,114 @@ public class ReportPanel extends JPanel {
 
         add(pnlBody, BorderLayout.CENTER);
 
+        // Nút Xem thống kê gọi lại refreshData() theo tháng / năm đang chọn
         btnViewReport.addActionListener(e -> refreshData());
+
+        // Nút Xuất báo cáo CSV gọi ReportController
         btnExportCsv.addActionListener(e -> {
-            String selectedMonth = (String) cbMonth.getSelectedItem();
-            Integer selectedYear = (Integer) cbYear.getSelectedItem();
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Giao diện xuất báo cáo CSV cho " + selectedMonth + "/" + selectedYear + " đã sẵn sàng.\n(Chức năng ghi file CSV chuẩn BOM UTF-8 sẽ kết nối DAO ở giai đoạn sau).",
-                    "Thông báo",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            int month = cbMonth.getSelectedIndex() + 1;
+            int year = (Integer) cbYear.getSelectedItem();
+            reportController.exportMonthlyReportCsv(this, month, year);
         });
 
         refreshData();
+    }
+
+    /**
+     * Nạp dữ liệu thống kê thật từ ReportController theo tháng và năm đang chọn.
+     */
+    public void refreshData() {
+        // Khi MainFrame mới khởi tạo, SessionContext vẫn mặc định là "MEMBER" nên chưa gọi DAO.
+        // Khi Quản lý bấm vào tab Thống kê & Báo cáo, MainFrame sẽ gọi lại hàm này.
+        if (!SessionContext.isManager()) {
+            return;
+        }
+
+        int month = cbMonth.getSelectedIndex() + 1;
+        int year = (Integer) cbYear.getSelectedItem();
+        LocalDate today = LocalDate.now();
+
+        // Xóa dữ liệu cũ trước khi tải mới
+        lblRevenueValue.setText("0 đ");
+        lblNewCardsValue.setText("0 thẻ");
+        lblCheckInValue.setText("0 lượt");
+        lblExpiringValue.setText("0 thẻ");
+        warningModel.setRowCount(0);
+        topMembersModel.setRowCount(0);
+
+        try {
+            // 1. Ô doanh thu thuần
+            long netRevenue = reportController.getNetRevenue(month, year);
+            lblRevenueValue.setText(currencyFormat.format(netRevenue) + " đ");
+
+            // 2. Ô số thẻ bán mới
+            int newCards = reportController.countNewCards(month, year);
+            lblNewCardsValue.setText(newCards + " thẻ");
+
+            // 3. Ô lượt tập & khung giờ cao điểm (xử lý khi tháng không có lượt tập nào)
+            int totalVisits = reportController.countVisits(month, year);
+            String busiestHour = reportController.getBusiestHourRange(month, year);
+            if (busiestHour == null || busiestHour.isEmpty()) {
+                lblCheckInValue.setText(totalVisits + " lượt");
+            } else {
+                lblCheckInValue.setText(totalVisits + " lượt, " + busiestHour);
+            }
+
+            // 4. Ô số thẻ sắp hết hạn & Bảng 1: Cảnh báo gia hạn
+            List<MembershipCard> alerts = reportController.findRenewAlerts(today);
+            lblExpiringValue.setText(alerts.size() + " thẻ");
+
+            for (MembershipCard card : alerts) {
+                String[] memberInfo = reportController.getMemberNameAndPhone(card.getMemberId());
+                String memberName = memberInfo[0];
+                String phone = memberInfo[1];
+
+                long daysLeft = card.getRemainingDays(today);
+                boolean expiringSoon = daysLeft <= 7;
+                boolean lowSessions = MembershipCard.TYPE_SESSION.equals(card.getCardType())
+                        && card.getRemainingSessions() != null
+                        && card.getRemainingSessions() <= 2;
+
+                String remainText;
+                String reasonText;
+                if (expiringSoon && lowSessions) {
+                    remainText = daysLeft + " ngày / " + card.getRemainingSessions() + " buổi";
+                    reasonText = card.getCardTypeName() + " sắp hết hạn (<= 7 ngày) và sắp hết buổi (<= 2 buổi)";
+                } else if (lowSessions) {
+                    remainText = card.getRemainingSessions() + " buổi";
+                    reasonText = "Thẻ buổi sắp hết lượt (<= 2 buổi)";
+                } else {
+                    remainText = daysLeft + " ngày";
+                    reasonText = card.getCardTypeName() + " sắp hết hạn (<= 7 ngày)";
+                }
+
+                warningModel.addRow(new Object[]{
+                    card.getCardId(),
+                    card.getMemberId(),
+                    memberName,
+                    phone,
+                    card.getCardTypeName(),
+                    card.getEndDate().format(UIConstants.DATE_FORMAT),
+                    remainText,
+                    reasonText
+                });
+            }
+
+            // 5. Bảng 2: Top 5 hội viên chăm chỉ nhất
+            // Mỗi Object[] gồm: {member_id, full_name, phone, visit_count}
+            List<Object[]> topMembers = reportController.findTop5Members(month, year);
+            for (int i = 0; i < topMembers.size(); i++) {
+                Object[] row = topMembers.get(i);
+                topMembersModel.addRow(new Object[]{
+                    "#" + (i + 1),
+                    row[0],            // member_id
+                    row[1],            // full_name
+                    row[3] + " lượt"   // visit_count (row[2] là số điện thoại)
+                });
+            }
+        } catch (InvalidDataException | RuntimeException e) {
+            DialogUtil.showError(this, e.getMessage());
+        }
     }
 
     private JPanel createStatCard(String title, JLabel lblValue, String subtitle, Color accentColor) {
@@ -215,16 +337,16 @@ public class ReportPanel extends JPanel {
         content.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
         JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblTitle.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 11f));
         lblTitle.setForeground(TEXT_SECONDARY);
         lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        lblValue.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        lblValue.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 20f));
         lblValue.setForeground(TEXT_PRIMARY);
         lblValue.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lblSub.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.PLAIN, 11f));
         lblSub.setForeground(accentColor);
         lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -250,11 +372,11 @@ public class ReportPanel extends JPanel {
         header.setOpaque(false);
 
         JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblTitle.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 14f));
         lblTitle.setForeground(TEXT_PRIMARY);
 
         JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblSub.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.PLAIN, 12f));
         lblSub.setForeground(TEXT_SECONDARY);
 
         header.add(lblTitle, BorderLayout.WEST);
@@ -270,7 +392,7 @@ public class ReportPanel extends JPanel {
     }
 
     private void styleTable(JTable table) {
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.PLAIN, 13f));
         table.setForeground(TEXT_PRIMARY);
         table.setRowHeight(30);
         table.setShowGrid(true);
@@ -280,7 +402,7 @@ public class ReportPanel extends JPanel {
         table.getTableHeader().setReorderingAllowed(false);
 
         JTableHeader header = table.getTableHeader();
-        header.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        header.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 12f));
         header.setBackground(new Color(0xF8FAFC));
         header.setForeground(new Color(0x334155));
         header.setPreferredSize(new Dimension(0, 32));
@@ -291,7 +413,7 @@ public class ReportPanel extends JPanel {
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
 
-        int[] widths = {75, 70, 150, 105, 85, 100, 75, 250};
+        int[] widths = {75, 70, 150, 105, 85, 100, 105, 220};
         for (int i = 0; i < widths.length; i++) {
             tblWarning.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
@@ -305,7 +427,7 @@ public class ReportPanel extends JPanel {
         DefaultTableCellRenderer remainRenderer = new DefaultTableCellRenderer();
         remainRenderer.setHorizontalAlignment(SwingConstants.CENTER);
         remainRenderer.setForeground(DANGER_RED);
-        remainRenderer.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        remainRenderer.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 12f));
         tblWarning.getColumnModel().getColumn(6).setCellRenderer(remainRenderer);
     }
 
@@ -320,51 +442,24 @@ public class ReportPanel extends JPanel {
 
         DefaultTableCellRenderer rankRenderer = new DefaultTableCellRenderer();
         rankRenderer.setHorizontalAlignment(SwingConstants.CENTER);
-        rankRenderer.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        rankRenderer.setFont(UIConstants.FONT_NORMAL.deriveFont(Font.BOLD, 13f));
         rankRenderer.setForeground(PRIMARY_BLUE);
 
         tblTopMembers.getColumnModel().getColumn(0).setCellRenderer(rankRenderer);
         tblTopMembers.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
         tblTopMembers.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
     }
-    public void refreshData() {
-        // Cập nhật 4 ô chỉ số tổng quan
-        lblRevenueValue.setText(currencyFormat.format(14500000L) + " đ");
-        lblNewCardsValue.setText("18 thẻ");
-        lblCheckInValue.setText("342 lượt (17h - 19h)");
-        lblExpiringValue.setText("3 thẻ");
 
-        // Đổ 3 dòng dữ liệu mẫu vào Bảng 1: Cảnh báo thẻ sắp hết hạn / sắp hết buổi
-        warningModel.setRowCount(0);
-        warningModel.addRow(new Object[]{
-            "THE002", "HV002", "Trần Thị Thu Hà", "0912345678",
-            "Thẻ tháng", "02/12/2026", "5 ngày", "Thẻ tháng sắp hết hạn (< 7 ngày)"
-        });
-        warningModel.addRow(new Object[]{
-            "THE004", "HV004", "Phạm Minh Tuấn", "0987654321",
-            "Thẻ buổi", "15/01/2027", "1 buổi", "Thẻ buổi sắp hết lượt (<= 2 buổi)"
-        });
-        warningModel.addRow(new Object[]{
-            "THE007", "HV007", "Lê Hoàng Nam", "0905112233",
-            "Thẻ VIP", "30/11/2026", "3 ngày", "Thẻ VIP sắp hết hạn (< 7 ngày)"
-        });
-        topMembersModel.setRowCount(0);
-        topMembersModel.addRow(new Object[]{"#1", "HV001", "Nguyễn Văn An", "26 lượt"});
-        topMembersModel.addRow(new Object[]{"#2", "HV003", "Đỗ Lan Trinh", "23 lượt"});
-        topMembersModel.addRow(new Object[]{"#3", "HV005", "Vũ Quang Huy", "19 lượt"});
-    }
     private static class CsvExportIcon implements Icon {
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(Color.WHITE);
-            // Mũi tên tải xuống
             g2.fillRect(x + 6, y + 1, 2, 7);
             int[] xPts = {x + 3, x + 11, x + 7};
             int[] yPts = {y + 6, y + 6, y + 10};
             g2.fillPolygon(xPts, yPts, 3);
-            // Khay chứa bên dưới
             g2.fillRect(x + 2, y + 11, 10, 2);
             g2.dispose();
         }
