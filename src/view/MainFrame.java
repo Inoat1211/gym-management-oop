@@ -256,6 +256,31 @@ public class MainFrame extends JFrame {
             switchTab("MEMBER", "Quản lý hội viên", btnMember);
         } else if (activeMenuButton == btnMemberLookup) {
             switchTab("MEMBER", "Quản lý hội viên", btnMember);
+        } else {
+            // Ở lại đúng màn hình đang mở, nhưng VẪN phải nạp lại nó. Mỗi panel tự ẩn
+            // hiện nút theo vai trò ngay trong refreshData(), nên không gọi thì đổi từ
+            // Quản lý sang Lễ tân mà ba nút Thêm, Sửa, Ngừng bán của màn Gói tập vẫn còn
+            // nguyên trên màn hình (bấm vào thì Controller chặn, nhưng nhìn là sai).
+            refreshActivePanel();
+        }
+    }
+
+    /** Nạp lại đúng panel đang hiển thị, dùng khi đổi vai trò mà không chuyển màn hình. */
+    private void refreshActivePanel() {
+        if (activeMenuButton == btnMember) {
+            memberPanel.refreshData();
+        } else if (activeMenuButton == btnMemberLookup) {
+            memberLookupPanel.refreshData();
+        } else if (activeMenuButton == btnPlan) {
+            planPanel.refreshData();
+        } else if (activeMenuButton == btnCard) {
+            cardPanel.refreshData();
+        } else if (activeMenuButton == btnCheckIn) {
+            checkInPanel.refreshData();
+        } else if (activeMenuButton == btnPayment) {
+            paymentPanel.refreshData();
+        } else if (activeMenuButton == btnReport) {
+            reportPanel.refreshData();
         }
     }
     private void switchTab(String cardName, String pageTitle, JButton menuButton) {
