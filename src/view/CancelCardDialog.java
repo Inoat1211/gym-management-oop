@@ -25,8 +25,9 @@ import java.time.LocalDate;
  * Hộp thoại hủy thẻ kèm hoàn tiền (UC-26, UC-27).
  *
  * Theo mục 3.5 của Chương 3, hộp thoại này phải hiển thị thông tin thẻ, ô nhập lý do
- * bắt buộc, nhãn nêu trường hợp A đến E đang áp dụng và số tiền hoàn TÍNH NGAY KHI
- * HỘP THOẠI MỞ; nếu số tiền hoàn bằng 0 thì hiện cảnh báo và hỏi xác nhận thêm một lần.
+ * bắt buộc và số tiền hoàn TÍNH NGAY KHI HỘP THOẠI MỞ; nếu số tiền hoàn bằng 0 thì
+ * hiện cảnh báo và hỏi xác nhận thêm một lần. Quy tắc A đến E dùng để ra con số đó là
+ * nghiệp vụ nội bộ nên không đưa lên giao diện.
  *
  * Số tiền hoàn được tính ở bước 8 của UC-26, tức là TRƯỚC khi Quản lý bấm xác nhận,
  * nên hàm dựng gọi controller.calculateRefund(...) ngay. Hàm đó chỉ tính chứ không ghi
@@ -92,11 +93,6 @@ public class CancelCardDialog extends JDialog {
     private JPanel buildForm() {
         JPanel form = new JPanel(new GridLayout(0, 1, 0, 6));
         form.setOpaque(false);
-
-        // Nhãn nêu trường hợp A đến E và lý do, để Quản lý biết vì sao ra con số đó.
-        JLabel lblCase = line("Trường hợp " + preview.getAppliedCase()
-                + ": " + preview.getRuleDescription());
-        form.add(lblCase);
 
         JLabel lblAmount = new JLabel("Số tiền hoàn: "
                 + MoneyUtil.format(preview.getRefundAmount()));
