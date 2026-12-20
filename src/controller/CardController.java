@@ -67,15 +67,6 @@ public class CardController {
     /** Mã trường hợp của Bảng 1.4, xếp cùng thứ tự với refundPolicies ở trên. */
     private static final String[] CASE_CODES = {"A", "B", "C", "D", "E"};
 
-    /** Câu giải thích từng trường hợp, để hộp thoại hủy thẻ cho Quản lý biết vì sao ra số tiền đó. */
-    private static final String[] CASE_RULES = {
-            "Thẻ chưa đến ngày bắt đầu nên được hoàn 100% giá bán.",
-            "Hủy trong 3 ngày kể từ ngày thanh toán và thẻ chưa có lượt tập nào "
-                    + "nên được hoàn 100% giá bán.",
-            "Thẻ buổi: hoàn theo số buổi còn lại, mỗi buổi tính bằng giá bán chia số buổi đã mua.",
-            "Thẻ tháng đã bắt đầu sử dụng nên không được hoàn tiền.",
-            "Thẻ năm và thẻ VIP: hoàn theo số ngày còn lại, trừ 20% phí xử lý."};
-
     // ------------------------------------------------------------------
     // Xem và tìm thẻ (UC-09, UC-10)
     // ------------------------------------------------------------------
@@ -428,13 +419,12 @@ public class CardController {
             if (policy.isApplicable(card, today, hasCheckedIn, paidDate)) {
                 long amount = policy.calculateRefund(card, today, hasCheckedIn, paidDate);
                 return new RefundResult(card.getCardId(), amount,
-                        CASE_CODES[i], CASE_RULES[i], null);
+                        CASE_CODES[i], null);
             }
         }
         // Năm trường hợp đã phủ hết bốn loại thẻ nên không bao giờ tới đây;
         // để phòng xa, coi như không hoàn tiền thay vì ném lỗi giữa chừng.
-        return new RefundResult(card.getCardId(), 0, "D",
-                "Không xác định được trường hợp hoàn tiền nên không hoàn.", null);
+        return new RefundResult(card.getCardId(), 0, "D", null);
     }
 
     /**
@@ -459,8 +449,7 @@ public class CardController {
 
             cardDAO.cancelCardWithRefund(card.getCardId(), reason, refundMethod, today, refund);
 
-            String msg = "Đã hủy thẻ " + card.getCardId() + " (trường hợp "
-                    + refund.getAppliedCase() + ").";
+            String msg = "Đã hủy thẻ " + card.getCardId() + ".";
             if (refund.hasRefund()) {
                 msg += " Hoàn " + MoneyUtil.format(refund.getRefundAmount()) + ","
                         + " số phiếu " + refund.getRefundReceiptCode() + ".";
