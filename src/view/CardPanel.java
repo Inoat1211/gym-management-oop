@@ -223,6 +223,16 @@ public class CardPanel extends JPanel {
         btnViewInvoice.addActionListener(e -> doViewInvoice());
     }
 
+    /**
+     * Mở màn hình này cho sẵn một hội viên: điền số điện thoại rồi tự bấm Tìm.
+     * MainFrame gọi hàm này khi người dùng bấm "Xem thẻ" bên màn hình Hội viên,
+     * để lễ tân không phải gõ lại số điện thoại vừa xem (luồng UC-01 sang UC-07).
+     */
+    public void showCardsOf(String phone) {
+        txtMemberPhone.setText(phone == null ? "" : phone.trim());
+        doFindMember();
+    }
+
     private void doFindMember() {
         Member found = controller.findMemberByPhone(this, txtMemberPhone.getText());
         if (found == null) {
@@ -298,12 +308,9 @@ public class CardPanel extends JPanel {
             DialogUtil.showError(this, "Hãy chọn thẻ cần xem hóa đơn.");
             return;
         }
-        // CHƯA NỐI ĐƯỢC: hộp thoại InvoiceDialog thuộc phần Thanh toán, do thành viên khác
-        // phụ trách và hiện chưa có trong dự án. Khi file đó xong thì thay nguyên khối này
-        // bằng: new InvoiceDialog(ownerFrame(), card).setVisible(true);
-        DialogUtil.showInfo(this, "Màn hình hóa đơn chưa sẵn sàng. "
-                + "Hóa đơn của thẻ " + card.getCardId()
-                + " xem tạm ở màn hình Thanh toán.");
+        // InvoiceDialog liệt kê mọi giao dịch của thẻ: hóa đơn thu tiền, và cả phiếu
+        // hoàn tiền nếu thẻ đã bị hủy có hoàn (UC-25).
+        new InvoiceDialog(ownerFrame(), card).setVisible(true);
     }
 
     // ------------------------------------------------------------------

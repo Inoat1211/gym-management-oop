@@ -265,6 +265,16 @@ public class MainFrame extends JFrame {
         }
     }
 
+    /**
+     * Mở màn hình Thẻ tập và tra sẵn thẻ của một hội viên theo số điện thoại.
+     * MemberPanel gọi hàm này khi bấm nút "Xem thẻ", nhờ vậy sau khi thêm hội viên mới
+     * là bán thẻ được ngay mà không phải gõ lại số (Bảng 2.4a: UC-01 thường kéo sang UC-07).
+     */
+    public void showCardsOfMember(String phone) {
+        switchTab("CARD", "Quản lý thẻ tập", btnCard);
+        cardPanel.showCardsOf(phone);
+    }
+
     /** Nạp lại đúng panel đang hiển thị, dùng khi đổi vai trò mà không chuyển màn hình. */
     private void refreshActivePanel() {
         if (activeMenuButton == btnMember) {
