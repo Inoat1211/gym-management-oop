@@ -7,16 +7,16 @@ package model;
  * CardDAO.cancelCardWithRefund(...) gói kết quả lại rồi trả về một lần cho
  * tầng trên, thay vì phải trả nhiều giá trị rời rạc.
  *
- * Màn hình hủy thẻ cần biết đủ ba điều: hoàn bao nhiêu tiền, áp dụng quy tắc
- * nào trong năm trường hợp A đến E, và số phiếu hoàn tiền là bao nhiêu.
+ * Màn hình hủy thẻ cần biết hoàn bao nhiêu tiền và số phiếu hoàn tiền là bao
+ * nhiêu. Trường hợp A đến E được giữ lại để ghi nhật ký và gỡ lỗi, không đưa
+ * ra giao diện vì đó là quy tắc nghiệp vụ nội bộ.
  */
 public class RefundResult {
 
     // ===== Thuộc tính =====
     private String cardId;            // thẻ vừa bị hủy
     private double refundAmount;      // số tiền hoàn, có thể bằng 0
-    private String appliedCase;       // "A", "B", "C", "D" hoặc "E"
-    private String ruleDescription;   // câu giải thích để hiện cho Quản lý xem
+    private String appliedCase;       // "A", "B", "C", "D" hoặc "E"; dùng nội bộ
     private String refundReceiptCode; // HT001...; null khi số tiền hoàn bằng 0
 
     // ===== Hàm dựng =====
@@ -25,11 +25,10 @@ public class RefundResult {
     }
 
     public RefundResult(String cardId, double refundAmount, String appliedCase,
-                        String ruleDescription, String refundReceiptCode) {
+                        String refundReceiptCode) {
         this.cardId = cardId;
         this.refundAmount = refundAmount;
         this.appliedCase = appliedCase;
-        this.ruleDescription = ruleDescription;
         this.refundReceiptCode = refundReceiptCode;
     }
 
@@ -68,14 +67,6 @@ public class RefundResult {
 
     public void setAppliedCase(String appliedCase) {
         this.appliedCase = appliedCase;
-    }
-
-    public String getRuleDescription() {
-        return ruleDescription;
-    }
-
-    public void setRuleDescription(String ruleDescription) {
-        this.ruleDescription = ruleDescription;
     }
 
     public String getRefundReceiptCode() {
