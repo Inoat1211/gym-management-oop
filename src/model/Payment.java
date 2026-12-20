@@ -1,5 +1,7 @@
 package model;
 
+import util.MoneyUtil;
+
 import java.time.LocalDateTime;
 
 /**
@@ -186,6 +188,8 @@ public class Payment {
 
     @Override
     public String toString() {
-        return receiptCode + " - " + (long) amount + " đồng - " + getMethodName();
+        // Chuỗi này hiện trong hộp chọn biên lai của InvoiceDialog nên phải ngăn cách
+        // hàng nghìn bằng dấu chấm theo mục 3 của Quy ước, không in số trần.
+        return receiptCode + " - " + MoneyUtil.format(amount) + " - " + getMethodName();
     }
 }
